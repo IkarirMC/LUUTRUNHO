@@ -225,18 +225,21 @@ function resolveCat(raw){
 }
 
 function isValidLink(u){
-  const KNOWN_HOSTS = [
-  "drive.google.com", "docs.google.com", "canva.com", "www.canva.com",
-  "youtube.com", "youtu.be", "wheelofnames.com"
+  if(!/^https?:\/\//i.test(u||"")) return false;
+  try{ new URL(u); return true; }catch{ return false; }
+}
+
+const KNOWN_HOSTS = [
+  "drive.google.com","docs.google.com","canva.com","www.canva.com",
+  "youtube.com","youtu.be","wheelofnames.com"
 ];
 
 function domainLooksOff(url, cat){
   try{
     const host = new URL(url).hostname.replace(/^www\./,"");
-    if(!host.includes(".")) return true; // không có TLD
-    // Nếu khai là Canva mà domain không phải canva.com -> nghi ngờ
+    if(!host.includes(".")) return true;
     if(cat === "canva" && !host.endsWith("canva.com")) return true;
-    // Nếu là link ngoài lạ, vẫn cho qua nhưng có thể đánh dấu nhẹ
+    if(cat === "video" && !(host.endsWith("youtube.com") || host.endsWith("youtu.be"))) return false;
     return false;
   }catch{ return true; }
 }
