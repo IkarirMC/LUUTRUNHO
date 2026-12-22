@@ -225,8 +225,20 @@ function resolveCat(raw){
 }
 
 function isValidLink(u){
-  if(!/^https?:\/\//i.test(u||"")) return false;
-  try{ new URL(u); return true; }catch{ return false; }
+  const KNOWN_HOSTS = [
+  "drive.google.com", "docs.google.com", "canva.com", "www.canva.com",
+  "youtube.com", "youtu.be", "wheelofnames.com"
+];
+
+function domainLooksOff(url, cat){
+  try{
+    const host = new URL(url).hostname.replace(/^www\./,"");
+    if(!host.includes(".")) return true; // không có TLD
+    // Nếu khai là Canva mà domain không phải canva.com -> nghi ngờ
+    if(cat === "canva" && !host.endsWith("canva.com")) return true;
+    // Nếu là link ngoài lạ, vẫn cho qua nhưng có thể đánh dấu nhẹ
+    return false;
+  }catch{ return true; }
 }
 
 function toDownload(u){
@@ -405,9 +417,8 @@ function render(){
     p.items.forEach(item=>{
       const cat=CATS.find(c=>c.key===item.category)||CATS.find(c=>c.key==="other");
       const inode=itpl.content.cloneNode(true);
-      const art=inode.querySelector(".item");
-      if(!isValidLink(item.url)) art.classList.add("bad-link");
-
+      const bad = !isValidLink(item.url) || domainLooksOff(item.url, item.category);
+      if(bad) art.classList.add("bad-link");
       inode.querySelector(".item-icon").classList.add(cat.cls);
       inode.querySelector(".svg-slot").innerHTML=ICONS[cat.key]||ICONS.other;
       inode.querySelector(".item-cat").textContent=cat.label;
