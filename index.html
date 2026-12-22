@@ -416,13 +416,14 @@ function render(){
       p.items.forEach(it=>window.open(it.url,"_blank","noopener"));
     });
 
-   const inode = itpl.content.cloneNode(true);
-const art = inode.querySelector(".item");
-const bad = !isValidLink(item.url) || domainLooksOff(item.url, item.category);
-if (bad) art.classList.add("bad-link");
+    const wrap=node.querySelector(".items");
+    p.items.forEach(item=>{
+      const cat=CATS.find(c=>c.key===item.category)||CATS.find(c=>c.key==="other");
       const inode=itpl.content.cloneNode(true);
-      const bad = !isValidLink(item.url) || domainLooksOff(item.url, item.category);
+      const art=inode.querySelector(".item");
+      const bad=!isValidLink(item.url)||domainLooksOff(item.url,item.category);
       if(bad) art.classList.add("bad-link");
+
       inode.querySelector(".item-icon").classList.add(cat.cls);
       inode.querySelector(".svg-slot").innerHTML=ICONS[cat.key]||ICONS.other;
       inode.querySelector(".item-cat").textContent=cat.label;
